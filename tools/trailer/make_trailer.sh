@@ -25,7 +25,7 @@ XFADE=0.5
 # Map recorded by each segment (see SEGMENTS in trailer_director.gd).
 map_of() {
 	case $1 in
-		0) echo 0 ;; 1) echo 1 ;; 2) echo 2 ;; 3) echo 3 ;; *) echo 1 ;;
+		0) echo 0 ;; 1) echo 1 ;; 2) echo 2 ;; 3) echo 3 ;; 5) echo 0 ;; *) echo 1 ;;
 	esac
 }
 

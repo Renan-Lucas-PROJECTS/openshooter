@@ -6,7 +6,8 @@ extends Node3D
 ##   godot --path . res://tools/release/render_xmas_hero.tscn -- --out=hero.png
 
 const MAP_INDEX := 0 # Neighborhood
-const SHOOTER_POS := Vector3(-8.0, 0.0, 15.2)
+const AVATAR_POS := Vector3(-0.8, 0.0, 14.0)
+const SNOWMAN_POS := Vector3(-2.7, 0.0, 13.0)
 const AVATAR_SCENE := preload("res://scenes/player/avatar.tscn")
 const SHIRT := Color(0.2, 0.45, 0.85)
 const PANTS := Color(0.18, 0.18, 0.22)
@@ -38,19 +39,29 @@ func _ready() -> void:
 	_avatar.hand.add_child(gun)
 	_avatar.foregrip = gun.get_node_or_null("Foregrip")
 	_avatar.held_weapon = gun
-	_avatar.position = SHOOTER_POS
+	_avatar.position = AVATAR_POS
+	_snowman()
 
-	# Same low hero camera as the trailer (t = 6.8 s), but the character turns
-	# to face it.
+	# Full-body hero shot in the snowy street: camera pulled back with a
+	# narrower lens so the whole character (hat to shoes) fits in the banner
+	# height, framed on the right third for the lettering.
 	var camera := Camera3D.new()
-	camera.fov = 55.0
+	camera.fov = 38.0
 	add_child(camera)
 	camera.current = true
-	var pivot := SHOOTER_POS + Vector3(0, 1.25, 0)
-	var k := (6.8 - 6.6) / (10.0 - 6.6)
-	var ang := lerpf(-0.9, -0.55, k)
-	camera.global_position = pivot + Vector3(cos(ang), 0.0, -sin(ang)) * 2.6 + Vector3(0, -0.35, 0)
-	camera.look_at(pivot + Vector3(0, 0.15, 0))
+	var dist := 10.7
+	var center := AVATAR_POS + Vector3(0, 1.38, 0)
+	camera.global_position = Vector3(0.7, 1.38, AVATAR_POS.z + dist)
+	var forward := center - camera.global_position
+	forward.y = 0.0
+	forward = forward.normalized()
+	var right := forward.cross(Vector3.UP).normalized()
+	var half_w := 960.0
+	var aspect := 1920.0 / 1080.0
+	var tan_half_h := tan(deg_to_rad(camera.fov * 0.5)) * aspect
+	# Put the character centre at ~68% of the frame width (x ≈ 1305).
+	var shift := ((1305.0 - half_w) / half_w) * tan_half_h * dist
+	camera.look_at(center - right * shift, Vector3.UP)
 	var to_cam := camera.global_position - _avatar.position
 	# Local -Z is the character's face; point it at the camera.
 	_avatar.rotation.y = atan2(-to_cam.x, -to_cam.z)
@@ -60,6 +71,37 @@ func _ready() -> void:
 	for i in 80:
 		_avatar.menu_preview(0.016)
 	_run.call_deferred()
+
+
+func _part(parent: Node3D, pos: Vector3, size: Vector3, color: Color, shape := Block.Shape.BOX) -> void:
+	var b := Block.new()
+	b.shape = shape
+	b.position = pos
+	b.size = size
+	b.color = color
+	b.collide = false
+	parent.add_child(b)
+
+
+## Snowman beside the character (similar to Holiday._snowman).
+func _snowman() -> void:
+	var g := Node3D.new()
+	g.position = SNOWMAN_POS
+	g.rotation.y = PI
+	add_child(g)
+	_part(g, Vector3(0, 0.5, 0), Vector3(1.0, 1.0, 1.0), Holiday.WHITE, Block.Shape.SPHERE)
+	_part(g, Vector3(0, 1.25, 0), Vector3(0.74, 0.74, 0.74), Holiday.WHITE, Block.Shape.SPHERE)
+	_part(g, Vector3(0, 1.82, 0), Vector3(0.52, 0.52, 0.52), Holiday.WHITE, Block.Shape.SPHERE)
+	for y in [1.7, 1.84, 1.98]:
+		_part(g, Vector3(0, y, -0.27), Vector3(0.07, 0.07, 0.04), Holiday.COAL)
+	_part(g, Vector3(-0.1, 1.9, -0.26), Vector3(0.06, 0.06, 0.04), Holiday.COAL)
+	_part(g, Vector3(0.1, 1.9, -0.26), Vector3(0.06, 0.06, 0.04), Holiday.COAL)
+	_part(g, Vector3(0, 1.8, -0.35), Vector3(0.07, 0.07, 0.22), Holiday.CARROT)
+	_part(g, Vector3(0, 2.1, 0), Vector3(0.6, 0.04, 0.6), Holiday.COAL, Block.Shape.CYLINDER)
+	_part(g, Vector3(0, 2.27, 0), Vector3(0.38, 0.34, 0.38), Holiday.COAL, Block.Shape.CYLINDER)
+	_part(g, Vector3(0, 2.16, 0), Vector3(0.4, 0.07, 0.4), Holiday.RED, Block.Shape.CYLINDER)
+	_part(g, Vector3(0, 1.5, 0), Vector3(0.76, 0.1, 0.76), Holiday.RED, Block.Shape.CYLINDER)
+	_part(g, Vector3(0.2, 1.34, -0.3), Vector3(0.12, 0.3, 0.05), Holiday.RED)
 
 
 func _run() -> void:

@@ -74,17 +74,18 @@ func _background(path: String, parent: Control) -> void:
 	bg.texture = tex
 	bg.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	bg.stretch_mode = TextureRect.STRETCH_SCALE
-	var scale := 1.3
+	var scale := 0.93
 	bg.size = Vector2(tex.get_width(), tex.get_height()) * scale
-	# Hero subject on the right, hat fully inside the frame.
-	bg.position = Vector2(1220, 358) - Vector2(960, 350) * scale
+	# Full-body character on the right, snowman beside it.
+	bg.position = Vector2(1210, 200) - Vector2(1320, 547) * scale
 	bg.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	parent.add_child(bg)
 	var g := Gradient.new()
 	g.set_color(0, Color(DARK.r, DARK.g, DARK.b, 0.95))
 	g.set_color(1, Color(DARK.r, DARK.g, DARK.b, 0.0))
-	g.add_point(0.42, Color(DARK.r, DARK.g, DARK.b, 0.86))
-	g.add_point(0.72, Color(DARK.r, DARK.g, DARK.b, 0.16))
+	g.add_point(0.36, Color(DARK.r, DARK.g, DARK.b, 0.88))
+	g.add_point(0.58, Color(DARK.r, DARK.g, DARK.b, 0.48))
+	g.add_point(0.78, Color(DARK.r, DARK.g, DARK.b, 0.10))
 	var gt := GradientTexture2D.new()
 	gt.gradient = g
 	gt.fill = GradientTexture2D.FILL_LINEAR

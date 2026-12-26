@@ -717,8 +717,10 @@ Music** sets its level (0% turns it off).
 </p>
 
 The **Winter Warfare (1.1.0)** Christmas trailer is a cinematic recorded from
-the game with Godot's Movie Maker: snowman, sniper shot, the shooter, a tour of
-the new interface and the RL PROJECTS intro. Remake it with:
+the game with Godot's Movie Maker: snowman, sniper shot, the shooter, a full
+tour of the new interface (lobby, Modes, Play, Create server, private match,
+Locker, Statistics and Settings), real gameplay with the new HUD on the snowy
+Neighborhood, and the RL PROJECTS intro. Remake it with:
 
 ```sh
 GODOT=godot tools/trailer/make_xmas_trailer.sh
@@ -726,8 +728,10 @@ GODOT=godot tools/trailer/make_xmas_trailer.sh
 
 - `scripts/trailer/xmas_trailer.gd` drives every beat by the clock, so the
   recording is the same on every machine. `tools/trailer/make_xmas_trailer.sh`
-  renders it at 1080p, 30 fps and converts it to H.264/AAC when ffmpeg is
-  available.
+  records two 1080p, 30 fps Movie Maker passes (the UI tour and an 8-bot match
+  on Neighborhood driven by `scripts/trailer/trailer_director.gd` segment 5,
+  with the new HUD in first person), joins them with fades around the gameplay
+  section and encodes the result as H.264/AAC with normalized audio.
 - The original 1.0 trailer was recorded from real matches with bots:
 
 ```sh

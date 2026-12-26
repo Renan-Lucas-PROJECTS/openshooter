@@ -47,6 +47,14 @@ const SEGMENTS := [
 		## Seconds after the logo when the platform row appears.
 		"platforms": 4.0,
 	},
+	{   # 5 - Winter Warfare (1.1.0) gameplay: snowy map and the new HUD
+		"length": 16.0,
+		"shots": [["pov", 5.0], ["hero", 3.0], ["pov", 5.0], ["orbit", 3.0]],
+		"captions": [
+			[0.7, 4.2, "1.1.0  ·  IN A MATCH", "THE NEW HUD"],
+			[8.6, 4.4, "SNOW  ·  SANTA HATS  ·  KILL FEED", "WINTER WARFARE"],
+		],
+	},
 ]
 
 ## Seconds of real fighting before the segment starts (screen stays black).

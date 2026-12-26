@@ -5,9 +5,14 @@ extends Node3D
 ##
 ##  1. A snowman in the snowy Neighborhood, the camera slowly closing in.
 ##  2. A sniper shot from off screen knocks its head off (slow motion).
-##  3. The shooter: the player character with a Santa hat and a sniper rifle.
-##  4. A tour of the new 1.1.0 interface (the real main menu, with a cursor).
-##  5. The camera pulls away, black, and the RL PROJECTS galaxy.
+##  3. The shooter: the player character with a Santa hat and a sniper rifle,
+##     turning to face the camera.
+##  4. A tour of the new 1.1.0 interface (the real main menu, with a cursor):
+##     lobby, mode & map selection, Play (bots/LAN), Create server, private
+##     match, Locker, Statistics and Settings.
+##  5. The camera pulls away, the OPENSHOOTER card, black, and the RL PROJECTS
+##     galaxy. make_xmas_trailer.sh inserts a real gameplay clip with the new
+##     HUD (TrailerDirector segment 5) between 4 and 5.
 
 const MAP_INDEX := 0 # Neighborhood
 const SNOWMAN_POS := Vector3(0.0, 0.0, 14.0)
@@ -15,9 +20,9 @@ const SHOOTER_POS := Vector3(-8.0, 0.0, 15.2)
 const SHOT_TIME := 5.0
 const HERO_TIME := 6.6
 const UI_TIME := 10.0
-const CRANE_TIME := 31.0
-const BLACK_TIME := 36.0
-const SPLASH_TIME := 37.2
+const CRANE_TIME := 69.6
+const BLACK_TIME := 74.6
+const SPLASH_TIME := 75.8
 const AVATAR_SCENE := preload("res://scenes/player/avatar.tscn")
 const MAIN_MENU := preload("res://scenes/ui/main_menu.tscn")
 const BLACK_ITALIC := preload("res://assets/fonts/BarlowCondensed-BlackItalic.ttf")
@@ -148,6 +153,8 @@ func _shooter() -> void:
 	a.position = SHOOTER_POS
 	var to := SNOWMAN_POS - SHOOTER_POS
 	a.rotation.y = atan2(-to.x, -to.z)
+	# Stay in the stand pose for the hero shot (no random idle emote).
+	a.set("_next_emote", 9999.0)
 	_avatar = a
 
 
@@ -221,7 +228,6 @@ func _label(text: String, font: Font, size: int, color: Color) -> Label:
 
 func _make_title() -> Control:
 	var box := VBoxContainer.new()
-	box.set_anchors_preset(Control.PRESET_CENTER_BOTTOM)
 	box.position = Vector2(340, 520)
 	box.size = Vector2(600, 150)
 	box.add_theme_constant_override("separation", -8)
@@ -260,54 +266,139 @@ func _make_card() -> Control:
 
 # ------------------------------------------------------------------ UI tour
 ## Cursor path: [time from UI_TIME, base-resolution position, action].
-## Every screen is reached the way a player would: Home → Modes → Back →
-## Home → Locker → Discard → Home → Settings → Back → Home. "click:X" sends
-## a real click at the cursor; X is the screen it must lead to.
+## Every screen is reached the way a player would: Home → Modes (pick a map
+## and confirm) → Play (browse, create, join with code) → Create server →
+## Private → Locker (Santa hat reaction and hair tab) → Statistics →
+## Settings (Graphics and Display tabs). "click:X" sends a real click at the
+## cursor; X is the screen it must lead to (or be, for in-screen clicks).
 const TOUR := [
+	# --- Lobby (Home) ---
 	[0.0, Vector2(640, 470), ""],
-	[1.0, Vector2(640, 470), ""],
-	[2.4, Vector2(1030, 637), ""],
-	[3.4, Vector2(1030, 637), ""],
-	[4.4, Vector2(1072, 229), ""],
-	[4.9, Vector2(1072, 229), "click:Modes"],
-	[5.9, Vector2(1072, 229), ""],
-	[7.0, Vector2(620, 250), ""],
-	[8.0, Vector2(1120, 240), ""],
-	[9.4, Vector2(1150, 106), ""],
-	[9.7, Vector2(1150, 106), "click:Home"],
-	[10.3, Vector2(1150, 106), ""],
-	[11.2, Vector2(178, 339), ""],
-	[11.5, Vector2(178, 339), "click:Locker"],
-	[12.4, Vector2(178, 339), ""],
-	[13.4, Vector2(1150, 160), ""],
-	[14.4, Vector2(1210, 240), ""],
-	[15.4, Vector2(895, 622), ""],
-	[15.7, Vector2(895, 622), "click:Home"],
-	[16.3, Vector2(895, 622), ""],
-	[17.2, Vector2(1146, 48), ""],
-	[17.5, Vector2(1146, 48), "click:Settings"],
-	[18.4, Vector2(1146, 48), ""],
-	[19.2, Vector2(900, 265), ""],
-	[19.9, Vector2(1000, 300), ""],
-	[20.5, Vector2(1135, 75), ""],
-	[20.7, Vector2(1135, 75), "click:Home"],
-	[21.0, Vector2(1135, 75), ""],
+	[0.8, Vector2(640, 470), ""],
+	[2.2, Vector2(1070, 637), ""],
+	[3.0, Vector2(1070, 637), ""],
+	[3.8, Vector2(1112, 229), ""],
+	[4.5, Vector2(1112, 229), "click:Modes"],
+	[5.4, Vector2(1112, 229), ""],
+	# --- Modes ---
+	[6.0, Vector2(647, 255), ""],
+	[7.2, Vector2(249, 421), ""],
+	[8.2, Vector2(1166, 351), ""],
+	[9.0, Vector2(1166, 351), "click:Modes"],
+	[9.8, Vector2(1064, 637), ""],
+	[10.4, Vector2(1064, 637), "click:Home"],
+	[11.3, Vector2(1064, 637), ""],
+	# --- Home -> Play (Browser) ---
+	[11.7, Vector2(1070, 637), ""],
+	[12.2, Vector2(1070, 637), "click:Browser"],
+	[13.0, Vector2(1070, 637), ""],
+	# --- Browser / Play ---
+	[13.4, Vector2(240, 306), ""],
+	[14.8, Vector2(242, 537), ""],
+	[15.6, Vector2(660, 537), ""],
+	[16.4, Vector2(1100, 340), ""],
+	[17.2, Vector2(242, 537), ""],
+	[18.0, Vector2(242, 537), "click:Create"],
+	[18.8, Vector2(242, 537), ""],
+	# --- Create server ---
+	[19.2, Vector2(571, 290), ""],
+	[20.0, Vector2(571, 337), ""],
+	[20.7, Vector2(571, 454), ""],
+	[21.4, Vector2(855, 501), ""],
+	[21.9, Vector2(855, 501), "click:Create"],
+	[22.4, Vector2(855, 547), ""],
+	[22.8, Vector2(855, 547), "click:Create"],
+	[23.4, Vector2(478, 653), ""],
+	[23.9, Vector2(1185, 109), ""],
+	[24.4, Vector2(1185, 109), "click:Browser"],
+	[25.2, Vector2(1185, 109), ""],
+	# --- Browser -> Private ---
+	[25.7, Vector2(660, 537), ""],
+	[26.2, Vector2(660, 537), "click:Private"],
+	[27.0, Vector2(660, 537), ""],
+	# --- Private match ---
+	[27.4, Vector2(660, 459), ""],
+	[28.6, Vector2(660, 563), ""],
+	[29.4, Vector2(1185, 109), ""],
+	[29.9, Vector2(1185, 109), "click:Browser"],
+	[30.6, Vector2(1185, 109), ""],
+	# --- Browser -> Home ---
+	[30.9, Vector2(1201, 91), ""],
+	[31.4, Vector2(1201, 91), "click:Home"],
+	[32.2, Vector2(1201, 91), ""],
+	# --- Home -> Locker ---
+	[32.5, Vector2(178, 339), ""],
+	[33.0, Vector2(178, 339), "click:Locker"],
+	[33.8, Vector2(178, 339), ""],
+	# --- Locker ---
+	[34.2, Vector2(1054, 169), ""],
+	[35.2, Vector2(1054, 169), "click:Locker"],
+	[36.4, Vector2(1054, 169), ""],
+	[37.2, Vector2(1193, 169), ""],
+	[38.0, Vector2(1054, 473), ""],
+	[38.8, Vector2(125, 244), ""],
+	[39.3, Vector2(125, 244), "click:Locker"],
+	[40.2, Vector2(1054, 169), ""],
+	[40.8, Vector2(1125, 640), ""],
+	[41.4, Vector2(1125, 640), "click:Home"],
+	[42.3, Vector2(1125, 640), ""],
+	# --- Home -> Statistics ---
+	[42.6, Vector2(178, 401), ""],
+	[43.1, Vector2(178, 401), "click:Stats"],
+	[43.9, Vector2(178, 401), ""],
+	# --- Statistics ---
+	[44.3, Vector2(350, 320), ""],
+	[45.4, Vector2(640, 320), ""],
+	[46.5, Vector2(950, 320), ""],
+	[47.3, Vector2(640, 520), ""],
+	[48.0, Vector2(1185, 109), ""],
+	[48.6, Vector2(1185, 109), "click:Home"],
+	[49.5, Vector2(1185, 109), ""],
+	# --- Home -> Settings ---
+	[49.8, Vector2(1180, 46), ""],
+	[50.3, Vector2(1180, 46), "click:Settings"],
+	[51.1, Vector2(1180, 46), ""],
+	# --- Settings ---
+	[51.5, Vector2(135, 306), ""],
+	[52.0, Vector2(135, 306), "click:Settings"],
+	[53.0, Vector2(700, 260), ""],
+	[54.0, Vector2(900, 360), ""],
+	[55.0, Vector2(135, 244), ""],
+	[55.5, Vector2(135, 244), "click:Settings"],
+	[56.3, Vector2(800, 280), ""],
+	[56.9, Vector2(1175, 75), ""],
+	[57.4, Vector2(1175, 75), "click:Home"],
+	[58.3, Vector2(1175, 75), ""],
+	# --- Final lobby beat ---
+	[58.6, Vector2(1070, 637), ""],
+	[59.4, Vector2(1070, 637), ""],
 ]
 
 ## Captions over the tour: [from, to, eyebrow, title].
 const CAPTIONS := [
-	[0.6, 4.7, "1.1.0  ·  NEW UI", "THE NEW LOBBY"],
-	[5.6, 9.5, "1.1.0  ·  NEW UI", "PICK A MODE & MAP"],
-	[12.0, 15.5, "1.1.0  ·  NEW LOCKER", "DRESS UP YOUR PLAYER"],
-	[18.2, 20.6, "1.1.0  ·  NEW UI", "SETTINGS, YOUR WAY"],
+	[0.8, 5.0, "1.1.0  ·  NEW LOBBY", "THE NEW LOBBY"],
+	[6.0, 10.4, "1.1.0  ·  NEW UI", "PICK A MODE & MAP"],
+	[13.4, 17.9, "1.1.0  ·  PLAY", "PLAY WITH BOTS OR FRIENDS"],
+	[19.2, 24.0, "1.1.0  ·  CREATE SERVER", "SET UP YOUR MATCH"],
+	[27.4, 30.9, "1.1.0  ·  PRIVATE MATCH", "JOIN OR HOST WITH A CODE"],
+	[34.2, 40.8, "1.1.0  ·  NEW LOCKER", "39 FREE ITEMS"],
+	[44.3, 48.4, "1.1.0  ·  STATISTICS", "EARN XP  ·  LEVEL UP"],
+	[51.5, 56.8, "1.1.0  ·  NEW UI", "SETTINGS, YOUR WAY"],
 ]
 
 var _caption: Control
+var _caption_layer: CanvasLayer
+var _caption_slab: Panel
 var _caption_eyebrow: Label
 var _caption_title: Label
 
 
 func _make_caption() -> void:
+	_caption_layer = CanvasLayer.new()
+	# Above the fake mouse cursor (layer 128), so the cursor never sits on
+	# top of the caption text.
+	_caption_layer.layer = 129
+	add_child(_caption_layer)
 	_caption = Control.new()
 	_caption.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var slab := Panel.new()
@@ -318,6 +409,7 @@ func _make_caption() -> void:
 	slab.position = Vector2(-30, 30)
 	slab.size = Vector2(560, 84)
 	slab.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_caption_slab = slab
 	_caption.add_child(slab)
 	_caption_eyebrow = _label("", BOLD, 16, Color(0.95, 0.95, 0.93))
 	_caption_eyebrow.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
@@ -329,7 +421,7 @@ func _make_caption() -> void:
 	_caption_title.position = Vector2(14, 30)
 	_caption.add_child(_caption_title)
 	_caption.position = Vector2(-700, 520)
-	_overlay.add_child(_caption)
+	_caption_layer.add_child(_caption)
 
 
 ## Slides the current caption in from the left and out again.
@@ -342,6 +434,11 @@ func _captions(local: float) -> void:
 			shown = true
 			_caption_eyebrow.text = c[2]
 			_caption_title.text = c[3]
+			# The orange slab grows with longer titles so nothing clips
+			# (the italic font and the slanted edge need some extra room).
+			var title_font := _caption_title.get_theme_font("font")
+			var title_w := title_font.get_string_size(c[3], HORIZONTAL_ALIGNMENT_LEFT, -1, 64).x
+			_caption_slab.size.x = maxf(600.0, title_w + 130.0)
 			var into := clampf((local - c[0]) / 0.45, 0.0, 1.0)
 			var out := clampf((local - (c[1] - 0.35)) / 0.35, 0.0, 1.0)
 			var ein := 1.0 - pow(1.0 - into, 3.0)
@@ -354,6 +451,34 @@ func _captions(local: float) -> void:
 func _start_ui() -> void:
 	Engine.time_scale = 1.0
 	_world.queue_free()
+	# Demo profile for the tour only: never written to the player's config.
+	Config.persist = false
+	Config.player_name = "Player"
+	Config.xp = 2650 # level 5, a little over half way to level 6
+	Config.stats = {
+		"kills": 128, "deaths": 64, "matches": 42, "wins": 26, "headshots": 37,
+		"history": [
+			{"kills": 8, "deaths": 4, "won": true},
+			{"kills": 5, "deaths": 6, "won": false},
+			{"kills": 11, "deaths": 3, "won": true},
+			{"kills": 7, "deaths": 7, "won": true},
+			{"kills": 3, "deaths": 5, "won": false},
+			{"kills": 9, "deaths": 4, "won": true},
+			{"kills": 12, "deaths": 2, "won": true},
+			{"kills": 6, "deaths": 6, "won": false},
+			{"kills": 4, "deaths": 5, "won": false},
+			{"kills": 10, "deaths": 3, "won": true},
+			{"kills": 8, "deaths": 5, "won": true},
+			{"kills": 14, "deaths": 4, "won": true},
+		],
+	}
+	Config.selected_mode = 0
+	Config.selected_map = 0
+	Config.look = Cosmetics.defaults()
+	Config.hair = Cosmetics.DEFAULT_HAIR
+	Config.shirt = Color(0.2, 0.45, 0.85)
+	Config.pants = Color(0.18, 0.18, 0.22)
+	Config.skin = Color(0.96, 0.8, 0.64)
 	_menu = MAIN_MENU.instantiate()
 	add_child(_menu)
 	# The trailer always tours the snowy Neighborhood.
@@ -459,6 +584,11 @@ func _film(delta: float) -> void:
 		var pivot := SHOOTER_POS + Vector3(0, 1.25, 0)
 		_camera.global_position = pivot + Vector3(cos(ang), 0.0, -sin(ang)) * 2.6 + Vector3(0, -0.35, 0)
 		_camera.look_at(pivot + Vector3(0, 0.15, 0))
+		if _avatar:
+			# Turn the shooter toward the camera so the face is visible.
+			var to_cam := _camera.global_position - _avatar.global_position
+			var want := atan2(-to_cam.x, -to_cam.z)
+			_avatar.rotation.y = lerp_angle(_avatar.rotation.y, want, minf(1.0, delta * 8.0))
 		_title.modulate.a = smoothstep(0.0, 0.5, t - HERO_TIME - 0.3) * (1.0 - smoothstep(UI_TIME - 0.6, UI_TIME, t))
 	# Fade in from black at the start; through black into the interface.
 	_black.color.a = maxf(1.0 - smoothstep(0.3, 2.2, t), smoothstep(UI_TIME - 0.4, UI_TIME, t))

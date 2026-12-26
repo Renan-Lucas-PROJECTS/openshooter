@@ -16,7 +16,7 @@ const DARK := Color(0.02, 0.03, 0.05)
 const VERSION := "1.1.0"
 const LOGO := "res://assets/icons/icon_holiday.svg"
 
-var duration := "0:47"
+var duration := "1:42"
 var display_bold: Font = load("res://assets/fonts/BarlowCondensed-BlackItalic.ttf")
 var bold_c: Font = load("res://assets/fonts/BarlowCondensed-Bold.ttf")
 var semi: Font = load("res://assets/fonts/Barlow-SemiBold.ttf")
@@ -94,8 +94,9 @@ func _background(path: String, parent: Control, size: Vector2i, scale: float, fo
 	var g := Gradient.new()
 	g.set_color(0, Color(DARK.r, DARK.g, DARK.b, 0.95))
 	g.set_color(1, Color(DARK.r, DARK.g, DARK.b, 0.0))
-	g.add_point(0.42, Color(DARK.r, DARK.g, DARK.b, 0.84))
-	g.add_point(0.72, Color(DARK.r, DARK.g, DARK.b, 0.16))
+	g.add_point(0.36, Color(DARK.r, DARK.g, DARK.b, 0.88))
+	g.add_point(0.58, Color(DARK.r, DARK.g, DARK.b, 0.48))
+	g.add_point(0.78, Color(DARK.r, DARK.g, DARK.b, 0.10))
 	var gt := GradientTexture2D.new()
 	gt.gradient = g
 	gt.fill = GradientTexture2D.FILL_LINEAR
@@ -167,7 +168,7 @@ func _logo(parent: Control, pos: Vector2, px: float) -> void:
 func _banner(bg_path: String) -> Control:
 	var root := Control.new()
 	root.clip_contents = true
-	_background(bg_path, root, Vector2i(1600, 600), 1.32, Vector2(960, 350), Vector2(1260, 375))
+	_background(bg_path, root, Vector2i(1600, 600), 1.05, Vector2(1320, 547), Vector2(1340, 300))
 	_logo(root, Vector2(64, 134), 124)
 
 	var eyebrow := _label("RL PROJECTS   ·   RELEASE NOTES   ·   CHRISTMAS EDITION", semi, 22, ACCENT, 4)
@@ -219,7 +220,7 @@ func _banner(bg_path: String) -> Control:
 func _thumb(bg_path: String) -> Control:
 	var root := Control.new()
 	root.clip_contents = true
-	_background(bg_path, root, Vector2i(1280, 540), 1.1, Vector2(960, 330), Vector2(1030, 300))
+	_background(bg_path, root, Vector2i(1280, 540), 0.86, Vector2(1320, 547), Vector2(1080, 270))
 	_logo(root, Vector2(64, 42), 72)
 
 	# Play button: accent disc with a dark triangle.
