@@ -731,7 +731,8 @@ GODOT=godot tools/trailer/make_xmas_trailer.sh
   records two 1080p, 30 fps Movie Maker passes (the UI tour and an 8-bot match
   on Neighborhood driven by `scripts/trailer/trailer_director.gd` segment 5,
   with the new HUD in first person), joins them with fades around the gameplay
-  section and encodes the result as H.264/AAC with normalized audio.
+  section and encodes the result as H.264/AAC with normalized audio, kept
+  under 20 MB.
 - The original 1.0 trailer was recorded from real matches with bots:
 
 ```sh
