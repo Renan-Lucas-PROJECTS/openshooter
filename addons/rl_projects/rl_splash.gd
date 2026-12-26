@@ -7,7 +7,7 @@
 #      point, neighbouring stars stream past;
 #   3. the whole galaxy comes into frame and the camera settles on its core;
 #   4. the galaxy glides left and RL PROJECTS slides out from behind it.
-# Soundtrack: one of eight variations (brand/tools/rl_audio.py), all synced to
+# Soundtrack: one of ten variations (brand/tools/rl_audio.py), all synced to
 # the same clock; a different one each launch so the intro never gets old.
 #
 # The same film is rendered by brand/tools/rl_intro.py (GIF/WebP) and by the
@@ -33,6 +33,8 @@ const SOUNDTRACKS := {
 	"abyss": preload("res://addons/rl_projects/rl_intro_abyss.ogg"),
 	"dawn": preload("res://addons/rl_projects/rl_intro_dawn.ogg"),
 	"horizon": preload("res://addons/rl_projects/rl_intro_horizon.ogg"),
+	"guitar": preload("res://addons/rl_projects/rl_intro_guitar.ogg"),
+	"violin": preload("res://addons/rl_projects/rl_intro_violin.ogg"),
 }
 const LAST_SOUNDTRACK := "user://rl_projects.cfg"
 
@@ -49,7 +51,7 @@ const KINDS := {"rock": 0, "ocean": 1, "gas": 2, "ringed": 3}
 ## Play the intro soundtrack (synced to the picture).
 @export var play_sound := true
 ## Soundtrack: random picks one at random, never the same as last launch.
-@export_enum("random", "nebula", "aurora", "cathedral", "odyssey", "lullaby", "abyss", "dawn", "horizon") var soundtrack := "random"
+@export_enum("random", "nebula", "aurora", "cathedral", "odyssey", "lullaby", "abyss", "dawn", "horizon", "guitar", "violin") var soundtrack := "random"
 ## Audio bus for the soundtrack.
 @export var audio_bus := &"Master"
 

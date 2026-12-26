@@ -1,56 +1,46 @@
 extends Control
-## Startup credit sequence (after the RL PROJECTS intro): author credit, then the menu.
-## Test runs skip it so screenshots and automated matches start immediately.
+## Startup loading screen (after the RL PROJECTS intro): loads the game and its
+## menu in the background, with the same card as the match loading screen,
+## then opens it already loaded.
 
 const MAIN_SCENE := "res://scenes/main.tscn"
+## How fast the bar may move (fraction per second), so it fills smoothly
+## even when the loader reports progress in big steps.
+const BAR_SPEED := 2.2
 
-var _leaving := false
+var _shown := 0.0
+var _done := false
 
-@onready var phase1: VBoxContainer = %Phase1
-@onready var phase2: VBoxContainer = %Phase2
-@onready var skip_hint: Label = %SkipHint
+@onready var loading: LoadingScreen = $LoadingScreen
 
 
 func _ready() -> void:
-	Holiday.dress_logo($Center/Phase1/Logo)
-	if not OS.get_cmdline_user_args().is_empty():
-		_go_main()
+	ResourceLoader.load_threaded_request(MAIN_SCENE, "", true)
+	loading.begin("OPENSHOOTER", "Winter Warfare  ·  1.1.0")
+	loading.set_progress(0.0, "LOADING MENU")
+
+
+func _process(delta: float) -> void:
+	if _done:
 		return
-	_play_sequence()
+	var progress := []
+	var status := ResourceLoader.load_threaded_get_status(MAIN_SCENE, progress)
+	match status:
+		ResourceLoader.THREAD_LOAD_FAILED, ResourceLoader.THREAD_LOAD_INVALID_RESOURCE:
+			_done = true
+			push_error("Could not load %s" % MAIN_SCENE)
+			get_tree().change_scene_to_file.call_deferred(MAIN_SCENE)
+			return
+	var target: float = 1.0 if status == ResourceLoader.THREAD_LOAD_LOADED else float(progress[0])
+	_shown = move_toward(_shown, target, delta * BAR_SPEED)
+	loading.set_progress(_shown, "LOADING MENU")
+	if status == ResourceLoader.THREAD_LOAD_LOADED and _shown >= 1.0:
+		_done = true
+		_open()
 
 
-func _play_sequence() -> void:
-	# The animated RL PROJECTS intro (addons/rl_projects) now plays before this
-	# scene, so the old "RL PROJECTS / PRESENTS" card is skipped.
-	phase1.visible = false
-	phase2.visible = true
-	phase2.modulate.a = 0.0
-	skip_hint.modulate.a = 0.0
-	var t := create_tween()
-	t.tween_property(phase2, "modulate:a", 1.0, 0.55)
-	t.parallel().tween_property(skip_hint, "modulate:a", 0.65, 0.55)
-	await t.finished
-	await get_tree().create_timer(1.35).timeout
-	t = create_tween()
-	t.tween_property(phase2, "modulate:a", 0.0, 0.4)
-	t.parallel().tween_property(skip_hint, "modulate:a", 0.0, 0.4)
-	await t.finished
-	_go_main()
-
-
-func _go_main() -> void:
-	if _leaving:
-		return
-	_leaving = true
-	get_tree().change_scene_to_file.call_deferred(MAIN_SCENE)
-
-
-func _input(event: InputEvent) -> void:
-	if _leaving:
-		return
-	if event is InputEventKey and event.pressed:
-		_go_main()
-	elif event is InputEventMouseButton and event.pressed:
-		_go_main()
-	elif event is InputEventScreenTouch and event.pressed:
-		_go_main()
+func _open() -> void:
+	var scene := ResourceLoader.load_threaded_get(MAIN_SCENE) as PackedScene
+	loading.set_progress(1.0, "READY")
+	await get_tree().create_timer(0.25).timeout
+	get_tree().change_scene_to_packed(scene)

@@ -3,7 +3,8 @@
 #
 # The release notes come from docs/releases/<version>.md (required). An
 # optional docs/releases/<version>/trailer.mp4 is attached to the release.
-# Banners for the notes: tools/release/make_banners.gd.
+# Banners for the notes: tools/release/make_banners.gd (standard) and
+# tools/release/make_xmas_banners.gd (Winter Warfare).
 #
 # Android signing: set these repository secrets to sign with your own release
 # key (needed so future versions install over this one):

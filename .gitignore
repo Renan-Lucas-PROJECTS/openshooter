@@ -32,6 +32,9 @@ Thumbs.db
 *.log
 *.core
 
+# Raw Movie Maker recordings (release trailers are MP4 in docs/releases/)
+*.avi
+
 # Zig build output and package cache (native/)
 native/.zig-cache/
 native/zig-out/

@@ -43,6 +43,11 @@ game modes.
 > English-language continuation, renamed **OpenShooter** and released under the
 > GNU General Public License v3.0.
 
+> **OpenShooter 1.1 — Winter Warfare** is the Christmas edition: snow and
+> holiday decorations on the maps, Santa hats, XP and levels, a new Locker and
+> a new lobby. [Watch the trailer](#trailer) or read the
+> [1.1.0 release notes](docs/releases/1.1.0.md).
+
 ---
 
 ## Screenshots
@@ -71,9 +76,9 @@ game modes.
 |---|---|
 | ![Android touch HUD](docs/screenshots/mobile.png) | ![Loading screen](docs/screenshots/loading.png) |
 
-| Studio splash | Author credit |
+| RL PROJECTS intro | Startup loading screen |
 |---|---|
-| ![RL PROJECTS splash](docs/screenshots/splash.png) | ![Author credit](docs/screenshots/credits.png) |
+| ![RL PROJECTS intro](docs/screenshots/intro.png) | ![Startup loading screen](docs/screenshots/startup-loading.png) |
 
 ---
 
@@ -118,9 +123,10 @@ game modes.
   from editable `Block` nodes that are merged into a single mesh at runtime.
 - **Modern interface**: custom dark theme, icon set, cinematic overlays,
   animated screen transitions and a responsive HUD designed for 16:9 displays.
-- **Studio splash and real loading screens**: RL PROJECTS startup sequence,
-  author credit, and a progress screen that loads the world and map in the
-  background.
+- **RL PROJECTS intro and real loading screens**: the animated RL PROJECTS
+  intro (a different soundtrack out of ten on every launch), a startup screen
+  that loads the menu in the background, and a progress screen that loads the
+  world and map.
 - **Scales to weak hardware**: chunked maps, distance culling, detail LOD,
   depth fog and quality presets.
 - **Android port**: touch joystick, action buttons, mobile HUD layout and
@@ -189,10 +195,15 @@ restart the editor). `--no-native` forces the GDScript path. See
 
 ### Startup and loading
 
-The game opens with two short splash cards — **RL PROJECTS** and then
-**Made by Renan Hilário** — before the main menu. Click, tap or
-press any key to skip them. The default Godot boot splash is disabled, so the
-dark OpenShooter background is the first thing on screen.
+The game opens with the animated **RL PROJECTS** intro (`addons/rl_projects`):
+a planetary system, the camera pulling back to the galaxy and RL PROJECTS
+sliding out from behind it. Each launch picks one of **ten soundtracks**,
+never the same as the last one; click, tap or press any key to skip it. The
+default Godot boot splash is disabled, so the intro is the first thing on
+screen.
+
+After the intro, a **startup loading screen** loads the menu in the background
+while the progress bar fills, then opens it already loaded.
 
 Starting or joining a match shows a real loading screen: the match scene and the
 selected map are loaded on a background thread while the progress bar and status
@@ -228,8 +239,13 @@ only when started by hand:
 
 The workflow sets the version in the project and export presets, exports the
 four platforms with Godot 4.7.2 on Linux, packages them, and creates the tag
-`v<version>` with the notes and the files. To sign the Android APK with your
-own key (so new versions install over old ones), add the repository secrets
+`v<version>` with the notes and the files. Release artwork lives in
+`docs/releases/<version>/`: `banner.png`, `trailer-thumb.png` and
+`trailer.mp4` (attached to the release as `OpenShooter-<version>-trailer.mp4`).
+`tools/release/make_banners.gd` renders the standard banner and thumbnail;
+`tools/release/make_xmas_banners.gd` renders the Winter Warfare ones. To sign
+the Android APK with your own key (so new versions install over old ones), add
+the repository secrets
 `ANDROID_KEYSTORE_BASE64`, `ANDROID_KEYSTORE_USER` and
 `ANDROID_KEYSTORE_PASSWORD`; without them a throwaway key is used.
 
@@ -694,11 +710,22 @@ Music** sets its level (0% turns it off).
 ## Trailer
 
 <p align="center">
-  <a href="https://github.com/Renan2010p/openshooter/releases/download/v1.0.0/OpenShooter-1.0.0-trailer.mp4"><img src="docs/releases/1.0.0/trailer-thumb.png" alt="Watch the OpenShooter 1.0 trailer" width="80%"></a>
+  <a href="https://github.com/Renan2010p/openshooter/releases/download/v1.1.0/OpenShooter-1.1.0-trailer.mp4"><img src="docs/releases/1.1.0/trailer-thumb.png" alt="Watch the OpenShooter 1.1 Winter Warfare trailer" width="80%"></a>
 </p>
 
-The trailer is recorded from real matches with bots, so it can be remade after
-any visual change:
+The **Winter Warfare (1.1.0)** Christmas trailer is a cinematic recorded from
+the game with Godot's Movie Maker: snowman, sniper shot, the shooter, a tour of
+the new interface and the RL PROJECTS intro. Remake it with:
+
+```sh
+GODOT=godot tools/trailer/make_xmas_trailer.sh
+```
+
+- `scripts/trailer/xmas_trailer.gd` drives every beat by the clock, so the
+  recording is the same on every machine. `tools/trailer/make_xmas_trailer.sh`
+  renders it at 1080p, 30 fps and converts it to H.264/AAC when ffmpeg is
+  available.
+- The original 1.0 trailer was recorded from real matches with bots:
 
 ```sh
 GODOT=godot tools/trailer/make_trailer.sh trailer.mp4
@@ -714,8 +741,8 @@ GODOT=godot tools/trailer/make_trailer.sh trailer.mp4
 - `tools/trailer/music.py` synthesizes the original score (numpy only); its
   impacts land on the cuts and on the logo reveal. Game sounds play underneath.
 
-Requires ffmpeg and python3 with numpy. A game window opens while each segment
-records.
+Requires ffmpeg (and python3 with numpy for the 1.0 trailer). A game window
+opens while recording.
 
 ---
 
