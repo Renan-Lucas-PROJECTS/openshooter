@@ -9,5 +9,7 @@ Upload these images in the Discord Developer Portal → your application →
 |---|---|---|
 | `logo_1024.png` | `logo` | Big image next to "Playing OpenShooter" |
 
-`logo_1024.png` is `icon.svg` rendered at 1024 × 1024. New assets can take a
-few minutes to show up after uploading.
+`logo_1024.png` is `assets/icons/icon_holiday.svg` — the Winter Warfare logo
+with the Santa hat — rendered at 1024 × 1024. New assets can take a few
+minutes to show up after uploading. The standard `icon.svg` renders the same
+logo without the hat.

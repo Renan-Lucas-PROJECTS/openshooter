@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="docs/banner.png" alt="OpenShooter" width="100%">
+<img src="docs/banner.png" alt="OpenShooter 1.1 — Winter Warfare" width="100%">
 
 <h3>Free and open-source LAN shooter</h3>
 
@@ -243,7 +243,9 @@ four platforms with Godot 4.7.2 on Linux, packages them, and creates the tag
 `docs/releases/<version>/`: `banner.png`, `trailer-thumb.png` and
 `trailer.mp4` (attached to the release as `OpenShooter-<version>-trailer.mp4`).
 `tools/release/make_banners.gd` renders the standard banner and thumbnail;
-`tools/release/make_xmas_banners.gd` renders the Winter Warfare ones. To sign
+`tools/release/make_xmas_banners.gd` renders the Winter Warfare ones;
+`tools/release/make_readme_banner.gd` renders the README banner with the
+holiday logo. To sign
 the Android APK with your own key (so new versions install over old ones), add
 the repository secrets
 `ANDROID_KEYSTORE_BASE64`, `ANDROID_KEYSTORE_USER` and

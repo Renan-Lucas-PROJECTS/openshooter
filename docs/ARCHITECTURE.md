@@ -9,6 +9,7 @@ OpenShooter/
 ├── assets/
 │   ├── fonts/                 Barlow and Barlow Condensed (SIL OFL)
 │   ├── icons/                 desktop, Android and adaptive launcher icons
+│   │                          (icon_holiday.svg is the 1.1.0 Santa-hat logo)
 │   └── ui/
 │       ├── icons/             original SVG line icons
 │       └── cursors/           arrow and I-beam mouse cursors

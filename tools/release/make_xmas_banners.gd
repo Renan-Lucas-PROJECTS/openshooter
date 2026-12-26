@@ -13,6 +13,7 @@ const TEXT := Color("#f1f5fa")
 const MUTED := Color("#b7c2d0")
 const DARK := Color(0.02, 0.03, 0.05)
 const VERSION := "1.1.0"
+const LOGO := "res://assets/icons/icon_holiday.svg"
 
 var duration := "0:47"
 var display_bold: Font = load("res://assets/fonts/BarlowCondensed-BlackItalic.ttf")
@@ -151,56 +152,62 @@ func _row(parent: Control, pos: Vector2, separation := 0) -> HBoxContainer:
 	return row
 
 
+func _logo(parent: Control, pos: Vector2, px: float) -> void:
+	var logo := TextureRect.new()
+	logo.texture = load(LOGO)
+	logo.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	logo.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	logo.position = pos
+	logo.size = Vector2(px, px)
+	logo.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	parent.add_child(logo)
+
+
 func _banner(bg_path: String) -> Control:
 	var root := Control.new()
 	root.clip_contents = true
-	_background(bg_path, root, Vector2i(1600, 600), 1.3, Vector2(960, 350), Vector2(1220, 360))
+	_background(bg_path, root, Vector2i(1600, 600), 1.32, Vector2(960, 350), Vector2(1260, 375))
+	_logo(root, Vector2(64, 134), 124)
 
-	# Eyebrow with a small accent tick.
-	var tick := ColorRect.new()
-	tick.color = ACCENT
-	tick.position = Vector2(72, 76)
-	tick.size = Vector2(34, 4)
-	root.add_child(tick)
 	var eyebrow := _label("RL PROJECTS   ·   RELEASE NOTES   ·   CHRISTMAS EDITION", semi, 22, ACCENT, 4)
-	eyebrow.position = Vector2(120, 60)
+	eyebrow.position = Vector2(218, 112)
 	root.add_child(eyebrow)
 
 	# OPENSHOOTER (matches the in-game/trailer wordmark).
-	var title_row := _row(root, Vector2(64, 92), 0)
-	title_row.add_child(_label("OPEN", display_bold, 156, TEXT, 1))
-	title_row.add_child(_label("SHOOTER", display_bold, 156, ACCENT, 1))
+	var title_row := _row(root, Vector2(210, 134), 0)
+	title_row.add_child(_label("OPEN", display_bold, 138, TEXT, 1))
+	title_row.add_child(_label("SHOOTER", display_bold, 138, ACCENT, 1))
 
 	# WINTER WARFARE + version chip.
-	var sub_row := _row(root, Vector2(66, 242), 18)
-	sub_row.add_child(_label("WINTER ", display_bold, 78, TEXT, 2))
-	sub_row.add_child(_label("WARFARE", display_bold, 78, ACCENT, 2))
+	var sub_row := _row(root, Vector2(212, 278), 16)
+	sub_row.add_child(_label("WINTER ", display_bold, 68, TEXT, 2))
+	sub_row.add_child(_label("WARFARE", display_bold, 68, ACCENT, 2))
 	var chip := PanelContainer.new()
 	var sb := StyleBoxFlat.new()
 	sb.bg_color = Color(0.04, 0.05, 0.08, 0.78)
 	sb.border_color = Color(TEXT.r, TEXT.g, TEXT.b, 0.45)
 	sb.set_border_width_all(2)
 	sb.set_corner_radius_all(6)
-	sb.content_margin_left = 14
-	sb.content_margin_right = 14
-	sb.content_margin_top = 2
-	sb.content_margin_bottom = 2
+	sb.content_margin_left = 13
+	sb.content_margin_right = 13
+	sb.content_margin_top = 1
+	sb.content_margin_bottom = 1
 	chip.add_theme_stylebox_override("panel", sb)
-	chip.add_child(_label("v%s" % VERSION, bold_c, 30, TEXT, 2))
+	chip.add_child(_label("v%s" % VERSION, bold_c, 28, TEXT, 2))
 	sub_row.add_child(chip)
 
 	var rule := ColorRect.new()
 	rule.color = ACCENT
-	rule.position = Vector2(72, 366)
-	rule.size = Vector2(180, 4)
+	rule.position = Vector2(218, 378)
+	rule.size = Vector2(170, 4)
 	root.add_child(rule)
 
 	var tagline := _label("The Christmas edition  ·  Free and open-source LAN shooter", medium, 28, TEXT, 0)
-	tagline.position = Vector2(72, 388)
+	tagline.position = Vector2(218, 396)
 	root.add_child(tagline)
 
 	var platforms := _label("WINDOWS   ·   LINUX   ·   MACOS   ·   ANDROID", semi, 19, MUTED, 4)
-	platforms.position = Vector2(72, 446)
+	platforms.position = Vector2(218, 452)
 	root.add_child(platforms)
 
 	_bar(root, true)
@@ -212,6 +219,7 @@ func _thumb(bg_path: String) -> Control:
 	var root := Control.new()
 	root.clip_contents = true
 	_background(bg_path, root, Vector2i(1280, 540), 1.1, Vector2(960, 330), Vector2(1030, 300))
+	_logo(root, Vector2(64, 42), 72)
 
 	# Play button: accent disc with a dark triangle.
 	var circle := Panel.new()
