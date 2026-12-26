@@ -1,9 +1,9 @@
 extends SceneTree
 ## Renders the README banner (docs/banner.png, 1600x400) for the Winter
 ## Warfare (1.1.0) Christmas edition, with the holiday logo (Santa hat).
-## The background is a frame from the Christmas trailer:
+## The background is rendered by tools/release/render_xmas_hero.tscn:
 ##
-##   ffmpeg -ss 6.8 -i docs/releases/1.1.0/trailer.mp4 -frames:v 1 /tmp/hero.png
+##   godot --path . res://tools/release/render_xmas_hero.tscn -- --out=/tmp/hero.png
 ##   godot --path . --script res://tools/release/make_readme_banner.gd -- \
 ##       /tmp/hero.png docs/banner.png
 

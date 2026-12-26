@@ -1,7 +1,8 @@
 extends SceneTree
 ## Renders the Winter Warfare (1.1.0) release-notes banner and trailer
-## thumbnail with the game fonts. Backgrounds are frames taken from the
-## Christmas trailer (see docs/releases/).
+## thumbnail with the game fonts. The backgrounds come from
+## tools/release/render_xmas_hero.tscn (the character facing the camera in the
+## snowy Neighborhood).
 ##
 ##   godot --path . --script res://tools/release/make_xmas_banners.gd -- \
 ##       BG_BANNER.png BG_THUMB.png OUT_DIR [DURATION]

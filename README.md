@@ -243,9 +243,10 @@ four platforms with Godot 4.7.2 on Linux, packages them, and creates the tag
 `docs/releases/<version>/`: `banner.png`, `trailer-thumb.png` and
 `trailer.mp4` (attached to the release as `OpenShooter-<version>-trailer.mp4`).
 `tools/release/make_banners.gd` renders the standard banner and thumbnail;
-`tools/release/make_xmas_banners.gd` renders the Winter Warfare ones;
-`tools/release/make_readme_banner.gd` renders the README banner with the
-holiday logo. To sign
+`tools/release/render_xmas_hero.tscn` renders the hero frame (character facing
+the camera), and `tools/release/make_xmas_banners.gd` and
+`tools/release/make_readme_banner.gd` turn it into the Winter Warfare release
+artwork and README banner with the holiday logo. To sign
 the Android APK with your own key (so new versions install over old ones), add
 the repository secrets
 `ANDROID_KEYSTORE_BASE64`, `ANDROID_KEYSTORE_USER` and
