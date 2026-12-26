@@ -62,18 +62,19 @@ echo "== Recording the UI tour"
 	}
 
 # Pass 2: real gameplay with the new HUD (TrailerDirector segment 5).
+# Same 1280x720 base layout enlarged to 1080p as the UI tour, so the HUD
+# fills the frame exactly like the game at 1920x1080 (no squeezing/clipping).
 cat > "$ROOT/override.cfg" <<'CFG'
 [display]
-window/size/viewport_width=1920
-window/size/viewport_height=1080
-window/stretch/mode="viewport"
+window/size/window_width_override=1920
+window/size/window_height_override=1080
 [editor]
 movie_writer/mjpeg_quality=0.95
 CFG
 
 echo "== Recording gameplay with the new HUD"
 "$GODOT" --path "$ROOT" --write-movie "$WORK/gameplay.avi" --fixed-fps $FPS -- \
-	--host=normal --map=0 --bots=8 --autoplay --quality=2 --trailer=5 \
+	--host=normal --map=0 --bots=8 --autoplay --quality=2 --trailer=5 --name=Player \
 	> "$WORK/gameplay.log" 2>&1 || true
 G_START=$(sed -n 's/^TRAILER_START_FRAME=//p' "$WORK/gameplay.log" | head -1)
 G_END=$(sed -n 's/^TRAILER_END_FRAME=//p' "$WORK/gameplay.log" | head -1)

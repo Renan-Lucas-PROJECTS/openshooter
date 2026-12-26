@@ -61,6 +61,24 @@ func _ready() -> void:
 		Config.player_name = _args["name"]
 	if _args.has("quality"):
 		Config.quality = int(_args["quality"])
+	# Winter Warfare gameplay trailer (segment 5): a clean, rehearsed profile
+	# and look so the HUD shows Player, level 5 and the Santa-hat outfit.
+	if _args.has("trailer") and int(_args.get("trailer", "-1")) == 5:
+		Config.persist = false
+		if not _args.has("name"):
+			Config.player_name = "Player"
+		Config.look = Cosmetics.defaults()
+		Config.hair = Cosmetics.DEFAULT_HAIR
+		Config.shirt = Color(0.2, 0.45, 0.85)
+		Config.pants = Color(0.18, 0.18, 0.22)
+		Config.skin = Color(0.96, 0.8, 0.64)
+		Config.xp = 2650
+		# Keep the 1280x720 base layout at a strict 16:9, like the UI trailer,
+		# so the HUD is never clipped or stretched by the window size.
+		var win := get_window()
+		win.content_scale_mode = Window.CONTENT_SCALE_MODE_CANVAS_ITEMS
+		win.content_scale_aspect = Window.CONTENT_SCALE_ASPECT_KEEP
+		win.content_scale_size = Vector2i(1280, 720)
 
 	if _args.has("host"):
 		var mode: String = _args["host"]

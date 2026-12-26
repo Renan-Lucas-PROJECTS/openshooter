@@ -48,12 +48,18 @@ const SEGMENTS := [
 		"platforms": 4.0,
 	},
 	{   # 5 - Winter Warfare (1.1.0) gameplay: snowy map and the new HUD
+		## Rehearsed: full-screen HUD (no letterbox squeeze), the local player
+		## stars in the third-person shots, and the stats start clean.
 		"length": 16.0,
 		"shots": [["pov", 5.0], ["hero", 3.0], ["pov", 5.0], ["orbit", 3.0]],
 		"captions": [
 			[0.7, 4.2, "1.1.0  ·  IN A MATCH", "THE NEW HUD"],
 			[8.6, 4.4, "SNOW  ·  SANTA HATS  ·  KILL FEED", "WINTER WARFARE"],
 		],
+		"bars": false,
+		"caption_y": 0.34,
+		"local_star": true,
+		"rehearsed": true,
 	},
 ]
 
@@ -120,6 +126,13 @@ func _ready() -> void:
 	_cam.cull_mask = 1 | 2
 	world.add_child(_cam)
 	_build_overlay()
+	if _seg().get("rehearsed", false):
+		# Clean showcase starting point for the Winter Warfare gameplay clip.
+		if world.local_player:
+			world.local_player.hp = 100000
+		if world.hud:
+			var level := int(Progression.level_info(Config.xp).level)
+			world.hud.server_info.text = "%s · LV %d" % [Config.player_name.to_upper(), level]
 
 
 func _seg() -> Dictionary:
@@ -147,10 +160,20 @@ func _process(delta: float) -> void:
 	_t += delta
 	if _t < 0.0:
 		_fade.color.a = 1.0
+		if _seg().get("rehearsed", false) and world.local_player and world.local_player.alive:
+			world.local_player.hp = 100000
 		_update_camera(delta, true)
 		return
 	if not _started:
 		_started = true
+		if _seg().get("rehearsed", false):
+			# Start the HUD with clean scores and an empty kill feed.
+			for id in Net.players:
+				Net.players[id]["kills"] = 0
+				Net.players[id]["deaths"] = 0
+			if world.hud:
+				for line in world.hud.kill_feed.get_children():
+					line.queue_free()
 		print("TRAILER_START_FRAME=%d" % Engine.get_frames_drawn())
 		var intro := _intro()
 		var cards: Array = _seg().get("cards", [])
@@ -241,7 +264,10 @@ func _start_shot(type: String, length := 3.0) -> void:
 		else:
 			_shot_type = "chase"
 			type = "chase"
-	if type != "fly" and type != "pov":
+	elif _seg().get("local_star", false) and world.local_player and world.local_player.alive:
+		_target = world.local_player
+		_foes = _stage(_target, 2, 11.0)
+	elif type != "fly":
 		# Find a subject with open ground ahead and bring enemies into its
 		# line of fire.
 		var count := 1 if type == "grenade" else 2
@@ -615,7 +641,7 @@ func _set_pov(on: bool) -> void:
 	if on == _pov_on:
 		return
 	_pov_on = on
-	if on:
+	if on and _seg().get("bars", true):
 		_fit_hud_in_frame()
 	if not on:
 		_cam.make_current()
@@ -662,17 +688,19 @@ func _build_overlay() -> void:
 	vignette.material = mat
 	root.add_child(vignette)
 
-	# Letterbox bars for a 2.35:1 frame.
-	var bar_h := (1.0 - (16.0 / 9.0) / CINEMA_ASPECT) / 2.0
-	for top in [true, false]:
-		var bar := ColorRect.new()
-		bar.color = Color.BLACK
-		bar.anchor_left = 0.0
-		bar.anchor_right = 1.0
-		bar.anchor_top = 0.0 if top else 1.0 - bar_h
-		bar.anchor_bottom = bar_h if top else 1.0
-		root.add_child(bar)
-		_bars.append(bar)
+	# Letterbox bars for a 2.35:1 frame (optional: the rehearsed gameplay
+	# segment keeps the full 16:9 frame so the whole HUD is visible).
+	if _seg().get("bars", true):
+		var bar_h := (1.0 - (16.0 / 9.0) / CINEMA_ASPECT) / 2.0
+		for top in [true, false]:
+			var bar := ColorRect.new()
+			bar.color = Color.BLACK
+			bar.anchor_left = 0.0
+			bar.anchor_right = 1.0
+			bar.anchor_top = 0.0 if top else 1.0 - bar_h
+			bar.anchor_bottom = bar_h if top else 1.0
+			root.add_child(bar)
+			_bars.append(bar)
 
 	_caption_box = Control.new()
 	_caption_box.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -720,9 +748,14 @@ func _schedule_caption(at: float, duration: float, eyebrow: String, title: Strin
 ## everything slides out to the left.
 func _show_caption(duration: float, eyebrow: String, title: String) -> void:
 	var vp := _caption_box.size
-	var bar_px := vp.y * (1.0 - (16.0 / 9.0) / CINEMA_ASPECT) / 2.0
+	var bar_px := 0.0
+	if _seg().get("bars", true):
+		bar_px = vp.y * (1.0 - (16.0 / 9.0) / CINEMA_ASPECT) / 2.0
+	var box_y := vp.y - bar_px - vp.y * 0.235
+	if _seg().has("caption_y"):
+		box_y = vp.y * float(_seg()["caption_y"])
 	var box := Control.new()
-	box.position = Vector2(vp.x * 0.065, vp.y - bar_px - vp.y * 0.235)
+	box.position = Vector2(vp.x * 0.065, box_y)
 	_caption_box.add_child(box)
 	var s := vp.y / 1080.0
 
